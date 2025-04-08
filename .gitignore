@@ -3,8 +3,6 @@ dist
 package-lock.json
 yarn.lock
 ./build
-.eslintrc.cjs
 aa.txt
 *.code-workspace
-tsconfig.json
 .env
