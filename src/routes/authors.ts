@@ -14,8 +14,21 @@ import { authors_get, author_get, author_post, author_put, author_delete } from 
  * /authors:
  *   get:
  *     summary: Get all authors
- *     description: Fetches all authors from the database.
+ *     description: Fetches authors from the database with pagination.
  *     tags: [Authors]
+ *     parameters:
+ *       - in: query
+ *         name: page
+ *         schema:
+ *           type: integer
+ *           default: 1
+ *         description: Page number (starting from 1)
+ *       - in: query
+ *         name: limit
+ *         schema:
+ *           type: integer
+ *           default: 2
+ *         description: Number of authors per page
  *     responses:
  *       200:
  *         description: Successfully retrieved list of authors
