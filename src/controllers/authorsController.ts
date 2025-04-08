@@ -8,8 +8,13 @@ import authorSchema from "../models/authorSchema";
  * @access Public
  */
 const authors_get = async (req: Request, res: Response): Promise<void> => {
+  // Pagination and sorting can be added here if needed
+  const { page = 1, limit = 2 } = req.query;
+  const pageNumber = parseInt(page as string, 10);
+  const limitNumber = parseInt(limit as string, 10);
+  const skip = (pageNumber - 1) * limitNumber;
   try {
-    const authors = await authorSchema.find();
+    const authors = await authorSchema.find().skip(skip).limit(limitNumber);
     res.status(200).json(authors);
   } catch (error) {
     res.status(500).json({ message: "Error fetching authors" });
