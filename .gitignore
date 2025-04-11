@@ -3,6 +3,6 @@ dist
 package-lock.json
 yarn.lock
 ./build
-aa.txt
+*.txt
 *.code-workspace
 .env

@@ -30,6 +30,7 @@ setupSwagger(app);
 import mainRouter from './routes/main'; 
 import logger from "./middleware/logger";
 import { Authenticate } from "./middleware/auth";
+import { checkApiKey } from "./middleware/apiKey";
 import booksRouter from './routes/books'; 
 import authorsRouter from './routes/authors'; 
 import usersRouter from './routes/users';
@@ -39,14 +40,17 @@ import { notFound, errorHandler } from "./middleware/error";
 // middleware
 app.use(logger);
 
+// api key middleware
+app.use(checkApiKey);
+
 //  public routes
 app.use('/auth', authRouter);
+app.use('/', mainRouter);
 
 // auth middlewar
 app.use(Authenticate); 
 
 // protected routes
-app.use('/', mainRouter);
 app.use('/books', booksRouter);
 app.use('/authors', authorsRouter);
 app.use('/users', usersRouter);
