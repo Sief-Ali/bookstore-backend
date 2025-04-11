@@ -54,7 +54,7 @@ const register = async (req: Request, res: Response): Promise<void> => {
       success: true,
       message: "User registered successfully",
       user: userResponse,
-      token
+      token: token,
     });
   } catch (error) {
     console.error("Registration error:", error);
@@ -111,6 +111,7 @@ const login = async (req: Request, res: Response): Promise<void> => {
       success: true,
       message: "Login successful",
       user: userResponse,
+      token: token,
     });
   } catch (error) {
     console.error("Login error:", error);
