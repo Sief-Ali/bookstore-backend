@@ -8,8 +8,16 @@ import bookSchema from "../models/bookSchema";
  * @access Public
  */
 const books_get = async (req: Request, res: Response): Promise<void> => {
+    // Pagination and sorting can be added here if needed
+    const { page = 1, limit = 2 } = req.query;
+    const pageNumber = parseInt(page as string, 10);
+    const limitNumber = parseInt(limit as string, 10);
+    const skip = (pageNumber - 1) * limitNumber;
   try {
-    const books = await bookSchema.find().populate("author", ["_id", "firstName", "lastName"]);
+    const books = await bookSchema.find()
+    .skip(skip)
+    .limit(limitNumber)
+    .populate("author", ["_id", "firstName", "lastName"]);
     res.status(200).json(books);
   } catch (error) {
     res.status(500).json({ message: "Error fetching books" });
