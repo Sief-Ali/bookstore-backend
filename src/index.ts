@@ -17,7 +17,7 @@ app.use(urlencoded({ extended: true }));
 app.use(helmet());
 app.use(cookieParser());
 
-//Dtabase connection
+//Database connection
 import mongodb from "./config/connectDB";
 
 mongodb(process.env.MONGO_URI!);
@@ -47,7 +47,7 @@ app.use(checkApiKey);
 app.use('/auth', authRouter);
 app.use('/', mainRouter);
 
-// auth middlewar
+// auth middleware
 app.use(Authenticate); 
 
 // protected routes
@@ -56,13 +56,13 @@ app.use('/authors', authorsRouter);
 app.use('/users', usersRouter);
 
 
-// error handler middlewar
+// error handler middleware
 app.use(errorHandler);
 
 // 404 handler
 app.use(notFound);
 
-// starting serverrs
+// starting servers
 app.listen(port, (): void => {
   console.log(`listening at ${host} ${host? "" : ":" + port}`);
 });

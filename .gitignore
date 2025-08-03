@@ -5,4 +5,4 @@ yarn.lock
 ./build
 *.txt
 *.code-workspace
-.env
+/build

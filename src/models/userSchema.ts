@@ -45,16 +45,22 @@ const userSchema = new Schema(
   }
 );
 
-userSchema.methods.generateAuthToken = function () {
-  // Generate JWT
-  const token = jwt.sign(
-    { id: this._id, isAdmin: this.isAdmin },
-    process.env.JWT_SECRET as string,
-    { expiresIn: process.env.JWT_EXPIRES_IN || "90d" }
-  );
-  return token;
-};
+// ✅ TS-safe method with env guard
+userSchema.methods.generateAuthToken = function (this: IUser): string {
+  const payload = {
+    id: this._id,
+    isAdmin: this.isAdmin,
+  };
 
+  const secret = process.env.JWT_SECRET;
+  if (!secret) {
+    throw new Error("Missing JWT_SECRET in environment variables");
+  }
+
+  return jwt.sign(payload, secret, {
+    expiresIn: process.env.JWT_EXPIRES_IN || "90d",
+  });
+};
 // Create a model based on that schema
 const User = model<IUser>("User", userSchema);
 
