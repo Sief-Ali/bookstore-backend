@@ -57,9 +57,9 @@ userSchema.methods.generateAuthToken = function (this: IUser): string {
     throw new Error("Missing JWT_SECRET in environment variables");
   }
 
-  return jwt.sign(payload, secret, {
+  return jwt.sign(payload, secret as jwt.Secret, {
     expiresIn: process.env.JWT_EXPIRES_IN || "90d",
-  });
+  } as jwt.SignOptions);
 };
 // Create a model based on that schema
 const User = model<IUser>("User", userSchema);
