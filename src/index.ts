@@ -1,68 +1,71 @@
-import express, { json, urlencoded, } from "express";
+// Node core
+import path from "path";
+
+// Third-party packages
+import express, { json, urlencoded } from "express";
 import cors from "cors";
 import helmet from "helmet";
 import cookieParser from "cookie-parser";
-import path from "path";
 import dotenv from "dotenv";
 dotenv.config();
 
-const app = express();
-const port: number = Number(process.env.PORT) || 3000;
-const host: string = process.env.HOST || "localhost";
-
-app.use(cors());
-app.use(json());
-app.use(express.static(path.join(__dirname, "public")));
-app.use(urlencoded({ extended: true }));
-app.use(helmet());
-app.use(cookieParser());
-
-//Database connection
-import mongodb from "./config/connectDB";
-
-mongodb(process.env.MONGO_URI!);
-
-// Swagger
-import { setupSwagger } from "./swaggerConfig";
-
-setupSwagger(app);
-
-import mainRouter from './routes/main'; 
+// Internal modules
+import connectDB from "./config/connectDB";
 import logger from "./middleware/logger";
 import { Authenticate } from "./middleware/auth";
 import { checkApiKey } from "./middleware/apiKey";
-import booksRouter from './routes/books'; 
-import authorsRouter from './routes/authors'; 
-import usersRouter from './routes/users';
-import authRouter from './routes/auth';
 import { notFound, errorHandler } from "./middleware/error";
+import { setupSwagger } from "./swaggerConfig";
 
-// middleware
+// Routers
+import mainRouter from "./routes/main";
+import authRouter from "./routes/auth";
+import booksRouter from "./routes/books";
+import authorsRouter from "./routes/authors";
+import usersRouter from "./routes/users";
+
+// App setup
+const app = express();
+const port = Number(process.env.PORT) || 3000;
+const host = process.env.HOST || "localhost";
+
+// Core middleware
+app.use(cors());
+app.use(json());
+app.use(urlencoded({ extended: true }));
+app.use(helmet());
+app.use(cookieParser());
+app.use(express.static(path.join(__dirname, "public")));
+
+// Database
+connectDB(process.env.MONGO_URI!);
+
+// Swagger docs
+setupSwagger(app);
+
+// Logging
 app.use(logger);
 
-// api key middleware
+// API key validation
 app.use(checkApiKey);
 
-//  public routes
-app.use('/auth', authRouter);
-app.use('/', mainRouter);
+// Public routes
+app.use("/auth", authRouter);
+app.use("/", mainRouter);
 
-// auth middleware
-app.use(Authenticate); 
+// Authentication
+app.use(Authenticate);
 
-// protected routes
-app.use('/books', booksRouter);
-app.use('/authors', authorsRouter);
-app.use('/users', usersRouter);
+// Protected routes
+app.use("/books", booksRouter);
+app.use("/authors", authorsRouter);
+app.use("/users", usersRouter);
 
-
-// error handler middleware
+// Error handlers
 app.use(errorHandler);
-
-// 404 handler
 app.use(notFound);
 
-// starting servers
-app.listen(port, (): void => {
-  console.log(`listening at ${host} ${host? "" : ":" + port}`);
+// Server
+app.listen(port, () => {
+  console.log(`Server running at http://${host}:${port}`);
 });
