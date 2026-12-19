@@ -7,6 +7,8 @@ import { main_index_get } from "../controllers/mainController";
  * /:
  *   get:
  *     summary: Get main route
+ *     security:
+ *       - ApiKeyAuth: []
  *     description: Retrieves the main route of the API.
  *     tags: [Main]
  *     responses:
@@ -15,11 +17,10 @@ import { main_index_get } from "../controllers/mainController";
  *         content:
  *           application/json:
  *             schema:
- *               type: object
- *               properties:
- *                 message:
- *                   type: string
- *                   example: "Welcome to the API!"
+ *               type: string
+ *               example: "Welcome to the API!"
+ *       403:
+ *         description: Invalid API key
  */
 router.get("/", main_index_get);
 

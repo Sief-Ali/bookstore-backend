@@ -14,6 +14,8 @@ import { register, login } from "../controllers/authController";
  * /auth/register:
  *   post:
  *     summary: Register a new user
+ *     security:
+ *       - ApiKeyAuth: []
  *     description: Creates a new user account.
  *     tags: [Auth]
  *     requestBody:
@@ -28,13 +30,15 @@ import { register, login } from "../controllers/authController";
  *         content:
  *           application/json:
  *             schema:
- *               $ref: '#/components/schemas/UserResponse'
+ *               $ref: '#/components/schemas/AuthResponse'
  *       400:
  *         description: Validation error
  *       409:
  *         description: Email already in use
  *       500:
  *         description: Server error
+ *       403:
+ *         description: Invalid API key
  */
 router.post("/register", register);
 
@@ -43,6 +47,8 @@ router.post("/register", register);
  * /auth/login:
  *   post:
  *     summary: Log in a user
+ *     security:
+ *       - ApiKeyAuth: []
  *     description: Authenticates a user and returns a JWT token.
  *     tags: [Auth]
  *     requestBody:
@@ -58,10 +64,12 @@ router.post("/register", register);
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/AuthResponse'
- *       400:
- *         description: Invalid credentials
+ *       401:
+ *         description: Invalid email or password
  *       500:
  *         description: Server error
+ *       403:
+ *         description: Invalid API key
  */
 router.post("/login", login);
 

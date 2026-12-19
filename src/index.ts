@@ -2,7 +2,7 @@
 import path from "path";
 
 // Third-party packages
-import express, { json, urlencoded } from "express";
+import express, { json, Router, urlencoded } from "express";
 import cors from "cors";
 import helmet from "helmet";
 import cookieParser from "cookie-parser";
@@ -22,7 +22,9 @@ import mainRouter from "./routes/main";
 import authRouter from "./routes/auth";
 import booksRouter from "./routes/books";
 import authorsRouter from "./routes/authors";
+import { authorSearchRouter } from "./routes/authors";
 import usersRouter from "./routes/users";
+import { adminUserRouter } from "./routes/users";
 
 // App setup
 const app = express();
@@ -38,9 +40,6 @@ app.use(cookieParser());
 app.use(express.static(path.join(__dirname, "public")));
 
 // Database
-connectDB(process.env.MONGO_URI!);
-
-// Swagger docs
 setupSwagger(app);
 
 // Logging
@@ -49,15 +48,26 @@ app.use(logger);
 // API key validation
 app.use(checkApiKey);
 
-// Public routes
+// Route groups shared by the versioned API prefixes.
+const apiRouter = Router();
+apiRouter.use("/auth", authRouter);
+apiRouter.use("/", mainRouter);
+apiRouter.use(Authenticate);
+apiRouter.use("/user", adminUserRouter);
+apiRouter.use("/books", booksRouter);
+apiRouter.use("/author", authorSearchRouter);
+apiRouter.use("/authors", authorsRouter);
+apiRouter.use("/users", usersRouter);
+
+app.use(["/api", "/v1"], apiRouter);
+
+// Keep the original unprefixed URLs available for existing clients.
 app.use("/auth", authRouter);
 app.use("/", mainRouter);
-
-// Authentication
 app.use(Authenticate);
-
-// Protected routes
+app.use("/user", adminUserRouter);
 app.use("/books", booksRouter);
+app.use("/author", authorSearchRouter);
 app.use("/authors", authorsRouter);
 app.use("/users", usersRouter);
 
@@ -65,7 +75,17 @@ app.use("/users", usersRouter);
 app.use(errorHandler);
 app.use(notFound);
 
-// Server
-app.listen(port, () => {
-  console.log(`Server running at http://${host}:${port}`);
-});
+// Start accepting requests only after the database is available.
+const startServer = async (): Promise<void> => {
+  try {
+    await connectDB(process.env.MONGO_URI);
+    app.listen(port, () => {
+      console.log(`Server running at http://${host}:${port}`);
+    });
+  } catch {
+    console.error("Server startup aborted because MongoDB could not be reached.");
+    process.exitCode = 1;
+  }
+};
+
+void startServer();

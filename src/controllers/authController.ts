@@ -32,6 +32,7 @@ const register = async (req: Request, res: Response): Promise<void> => {
     const user = new User({
       ...req.body,
       password: hashedPassword,
+      isAdmin: false,
     });
     const savedUser = await user.save();
 

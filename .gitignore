@@ -1,8 +1,33 @@
-node_modules
-dist
+node_modules/
+dist/
+build/
+coverage/
+.cache/
+
+# Package manager artifacts
 package-lock.json
 yarn.lock
-./build
-*.txt
+
+# Local environment and runtime files
+.env
+.env.*
+!.env.example
+*.log
+*.pid
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
 *.code-workspace
-/build
+*.swp
+*.swo
+*.tmp
+
+# Local generated notes/output
+*.txt
+
+funnel.json
+faker/*
+
+users.json

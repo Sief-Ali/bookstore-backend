@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import validateBook from "../validation/validateBook";
 import bookSchema from "../models/bookSchema";
+import getSearchTerms from "../utils/searchTerms";
 
 /**
  * @desc Get all books
@@ -9,18 +10,64 @@ import bookSchema from "../models/bookSchema";
  */
 const books_get = async (req: Request, res: Response): Promise<void> => {
     // Pagination and sorting can be added here if needed
-    const { page = 1, limit = 2 } = req.query;
+    const { page = 1, limit = 7 } = req.query;
     const pageNumber = parseInt(page as string, 10);
     const limitNumber = parseInt(limit as string, 10);
     const skip = (pageNumber - 1) * limitNumber;
+    const search = req.query.search;
+    if (search !== undefined && (typeof search !== "string" || !search.trim())) {
+      res.status(400).json({ message: "Search query must not be empty" });
+      return;
+    }
+
+    const searchTerms = typeof search === "string" ? getSearchTerms(search) : [];
+    if (search !== undefined && searchTerms.length === 0) {
+      res.status(400).json({ message: "Search query must not be empty" });
+      return;
+    }
+
+    const filter = searchTerms.length
+      ? {
+          $and: searchTerms.map((term) => ({
+            $or: [
+              { title: { $regex: term, $options: "i" } },
+              { description: { $regex: term, $options: "i" } },
+            ],
+          })),
+        }
+      : {};
+
   try {
-    const books = await bookSchema.find()
+    const books = await bookSchema.find(filter)
     .skip(skip)
     .limit(limitNumber)
     .populate("author", ["_id", "firstName", "lastName"]);
     res.status(200).json(books);
   } catch (error) {
     res.status(500).json({ message: "Error fetching books" });
+  }
+};
+
+/**
+ * @desc Get books by author
+ * @route GET /books/author/:authorId
+ * @access Public
+ */
+const books_get_by_author = async (req: Request, res: Response): Promise<void> => {
+  const { page = 1, limit = 7 } = req.query;
+  const pageNumber = parseInt(page as string, 10);
+  const limitNumber = parseInt(limit as string, 10);
+  const skip = (pageNumber - 1) * limitNumber;
+
+  try {
+    const books = await bookSchema
+      .find({ author: req.params.authorId })
+      .skip(skip)
+      .limit(limitNumber)
+      .populate("author", ["_id", "firstName", "lastName"]);
+    res.status(200).json(books);
+  } catch (error) {
+    res.status(500).json({ message: "Error fetching books by author" });
   }
 };
 
@@ -116,6 +163,7 @@ const book_delete = async (req: Request, res: Response): Promise<void> => {
 
 export {
   books_get,
+  books_get_by_author,
   book_get,
   book_post,
   book_put,

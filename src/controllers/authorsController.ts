@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import validateAuthor from "../validation/validateAuthor";
 import authorSchema from "../models/authorSchema";
+import getSearchTerms from "../utils/searchTerms";
 
 /**
  * @desc Get all authors
@@ -9,16 +10,54 @@ import authorSchema from "../models/authorSchema";
  */
 const authors_get = async (req: Request, res: Response): Promise<void> => {
   // Pagination and sorting can be added here if needed
-  const { page = 1, limit = 2 } = req.query;
+  const { page = 1, limit = 7 } = req.query;
   const pageNumber = parseInt(page as string, 10);
   const limitNumber = parseInt(limit as string, 10);
   const skip = (pageNumber - 1) * limitNumber;
+  const search = req.query.search;
+  if (search !== undefined && (typeof search !== "string" || !search.trim())) {
+    res.status(400).json({ message: "Search query must not be empty" });
+    return;
+  }
+
+  const searchTerms = typeof search === "string" ? getSearchTerms(search) : [];
+  if (search !== undefined && searchTerms.length === 0) {
+    res.status(400).json({ message: "Search query must not be empty" });
+    return;
+  }
+
+  const filter = searchTerms.length
+    ? {
+        $and: searchTerms.map((term) => ({
+          $or: [
+            { firstName: { $regex: term, $options: "i" } },
+            { lastName: { $regex: term, $options: "i" } },
+            { nationality: { $regex: term, $options: "i" } },
+          ],
+        })),
+      }
+    : {};
+
   try {
-    const authors = await authorSchema.find().skip(skip).limit(limitNumber);
+    const authors = await authorSchema.find(filter).skip(skip).limit(limitNumber);
     res.status(200).json(authors);
   } catch (error) {
     res.status(500).json({ message: "Error fetching authors" });
   }
+};
+
+/**
+ * @desc Search authors by first name, last name, or nationality
+ * @route GET /authors/search
+ * @access Public
+ */
+const authors_search = async (req: Request, res: Response): Promise<void> => {
+  if (typeof req.query.search !== "string" || !getSearchTerms(req.query.search).length) {
+    res.status(400).json({ message: "Search query is required" });
+    return;
+  }
+
+  await authors_get(req, res);
 };
 
 /**
@@ -110,6 +149,7 @@ const author_delete = async (req: Request, res: Response): Promise<void> => {
 
 export {
   authors_get,
+  authors_search,
   author_get,
   author_post,
   author_put,
