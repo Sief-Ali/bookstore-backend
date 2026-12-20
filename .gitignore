@@ -27,3 +27,4 @@ funnel.json
 faker/*
 
 users.json
+.env
