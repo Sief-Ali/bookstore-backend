@@ -8,12 +8,8 @@ coverage/
 package-lock.json
 yarn.lock
 
-# Local environment and runtime files
-.env
-.env.*
-!.env.example
-*.log
-*.pid
+# env files (can opt-in for committing if needed)
+.env*
 
 # Editor and OS files
 .vscode/
